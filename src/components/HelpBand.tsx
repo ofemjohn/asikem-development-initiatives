@@ -2,9 +2,11 @@ import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import { Reveal } from "./motion";
 import { WhatsAppIcon } from "./icons";
-import { site, telHref, waHref } from "@/lib/site";
+import { telHref, waHref } from "@/lib/site";
+import { getSettings } from "@/lib/cms";
 
-export function HelpBand() {
+export async function HelpBand() {
+  const site = await getSettings();
   return (
     <section className="pb-24 md:pb-32">
       <div className="container-x">
@@ -27,7 +29,7 @@ export function HelpBand() {
                     <span className="font-semibold">{site.phones[0]}</span>
                   </span>
                 </a>
-                <a href={waHref()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl bg-white p-5 text-navy-900 transition hover:-translate-y-0.5 hover:shadow-lift">
+                <a href={waHref(site.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl bg-white p-5 text-navy-900 transition hover:-translate-y-0.5 hover:shadow-lift">
                   <WhatsAppIcon className="size-6 text-[#25d366]" />
                   <span>
                     <span className="block text-xs text-ink-soft">WhatsApp</span>

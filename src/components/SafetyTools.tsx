@@ -3,13 +3,13 @@
 import { AnimatePresence, motion } from "motion/react";
 import { LogOut, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { site, waHref } from "@/lib/site";
+import { waHref } from "@/lib/site";
 import { WhatsAppIcon } from "./icons";
 
-function exitNow() {
+function exitNow(url: string) {
   // Hide content instantly, then replace this history entry so Back does not return here.
   document.body.style.visibility = "hidden";
-  window.location.replace(site.quickExitUrl);
+  window.location.replace(url);
 }
 
 const SEEN_KEY = "ae-hint"; // sessionStorage: cleared when the tab closes, leaves no lasting trace
@@ -20,7 +20,7 @@ const SEEN_KEY = "ae-hint"; // sessionStorage: cleared when the tab closes, leav
  * always visible, plain-language label, neutral destination, keyboard shortcut (Esc twice).
  * Made self-explanatory with: a one-time intro note per visit, and a hover/focus tooltip.
  */
-export function QuickExit() {
+export function QuickExit({ url }: { url: string }) {
   const [intro, setIntro] = useState(false);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function QuickExit() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       const now = Date.now();
-      if (now - last < 600) exitNow();
+      if (now - last < 600) exitNow(url);
       last = now;
     };
     window.addEventListener("keydown", onKey);
@@ -45,7 +45,7 @@ export function QuickExit() {
       window.removeEventListener("keydown", onKey);
       clearTimeout(t);
     };
-  }, []);
+  }, [url]);
 
   const dismiss = () => {
     setIntro(false);
@@ -100,7 +100,7 @@ export function QuickExit() {
 
       <button
         type="button"
-        onClick={exitNow}
+        onClick={() => exitNow(url)}
         aria-describedby="exit-help"
         className="group peer relative inline-flex min-h-12 items-center gap-2 rounded-full bg-[#b3261e] pr-5 pl-4 text-sm font-bold text-white shadow-lift ring-4 ring-white/70 transition hover:bg-[#8c1d17]"
       >
@@ -131,10 +131,10 @@ function Kbd({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function WhatsAppFab() {
+export function WhatsAppFab({ number }: { number: string }) {
   return (
     <a
-      href={waHref()}
+      href={waHref(number)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

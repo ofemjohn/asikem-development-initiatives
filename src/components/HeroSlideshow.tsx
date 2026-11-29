@@ -1,16 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Photo } from "./Photo";
-import type { Tone } from "@/lib/data";
+import type { Img } from "@/lib/cms";
+import type { Tone } from "@/lib/types";
 
 export type HeroSlide = {
-  /** Path in /public, e.g. "/hero/mentoring.jpg". Leave empty to show a branded placeholder. */
-  src?: string;
+  /** Uploaded in the admin (Pages → Homepage). Empty → branded placeholder. */
+  image: Img | null;
   caption: string;
   tone: Tone;
 };
@@ -24,7 +24,8 @@ const FADE = 1.6; // seconds of cross-fade
  * - Auto-advance is off for people who prefer reduced motion
  * - Only the first image is loaded with priority; the rest load lazily
  */
-export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
+export function HeroSlideshow({ slides: given }: { slides: HeroSlide[] }) {
+  const slides = given.length ? given : [{ image: null, caption: "Asikem Development Initiatives", tone: "navy" as Tone }];
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -56,11 +57,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
               animate={{ scale: reduce ? 1.0 : 1.08 }}
               transition={{ duration: (INTERVAL + FADE * 1000) / 1000, ease: "linear" }}
             >
-              {slide.src ? (
-                <Image src={slide.src} alt="" fill priority={index === 0} sizes="100vw" className="object-cover" />
-              ) : (
-                <Photo tone={slide.tone} showTag={false} className="size-full" />
-              )}
+              <Photo image={slide.image} tone={slide.tone} showTag={false} sizes="100vw" priority={index === 0} className="size-full" />
             </motion.div>
           </motion.div>
         </AnimatePresence>
@@ -75,7 +72,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
         <div className="container-x flex items-end justify-end">
           <div className="flex items-center gap-4 rounded-full bg-navy-950/50 py-2 pr-2 pl-5 ring-1 ring-white/10 backdrop-blur-md">
             <p className="hidden text-sm text-white/80 sm:block" aria-live="polite">
-              {slide.src ? slide.caption : `${slide.caption} · photo placeholder`}
+              {slide.image ? slide.caption : `${slide.caption} · photo placeholder`}
             </p>
             <div className="flex gap-1.5" role="group" aria-label="Choose photo">
               {slides.map((s, i) => (

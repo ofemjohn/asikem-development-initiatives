@@ -1,0 +1,102 @@
+# Builds the website on Linux (GO54 servers run Linux — the image and database
+# libraries contain compiled code that must match), then packages it for upload.
+#
+# Every push to main produces a downloadable "asikem-site" package (Actions → run → Artifacts).
+# If the SSH secrets below are set, it is also deployed to GO54 automatically.
+#
+# Repository → Settings → Secrets and variables → Actions:
+#   GO54_SSH_HOST      e.g. server123.go54.com
+#   GO54_SSH_USER      the hosting account username
+#   GO54_SSH_KEY       private key whose public key is added in the GO54 panel (SSH keys)
+#   GO54_SSH_PORT      optional, defaults to 22
+#   GO54_APP_DIR       optional, defaults to ~/asikem-app
+
+name: Build & deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          # Build-time placeholders only — real values live on the server.
+          PAYLOAD_SECRET: build-only-not-used-at-runtime
+          NEXT_PUBLIC_SERVER_URL: https://asikemdev.org.ng
+          DATABASE_URL: file:/tmp/build.db
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp -R .next/standalone/. dist/
+          cp -R .next/static dist/.next/static
+          cp -R public/. dist/public/
+          rm -f dist/.env dist/.env.*
+          cp scripts/backup.sh dist/backup.sh
+          echo "${GITHUB_SHA}" > dist/REVISION
+          tar -czf asikem-site.tar.gz -C dist .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asikem-site
+          path: asikem-site.tar.gz
+          retention-days: 30
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-22.04
+    env:
+      HOST: ${{ secrets.GO54_SSH_HOST }}
+      SSH_USER: ${{ secrets.GO54_SSH_USER }}
+      SSH_KEY: ${{ secrets.GO54_SSH_KEY }}
+      PORT: ${{ secrets.GO54_SSH_PORT || '22' }}
+      APP_DIR: ${{ secrets.GO54_APP_DIR || '~/asikem-app' }}
+    steps:
+      - name: Skip when GO54 is not configured yet
+        if: env.HOST == ''
+        run: echo "GO54 SSH secrets not set — download the asikem-site artifact and upload it manually (see DEPLOYMENT.md)."
+
+      - uses: actions/download-artifact@v4
+        if: env.HOST != ''
+        with:
+          name: asikem-site
+
+      - name: Upload & switch release
+        if: env.HOST != ''
+        run: |
+          install -m 600 /dev/null key && printf '%s\n' "$SSH_KEY" > key
+          SSH="ssh -i key -p $PORT -o StrictHostKeyChecking=accept-new"
+          REL="releases/$(date +%Y%m%d%H%M%S)"
+          $SSH "$SSH_USER@$HOST" "mkdir -p $APP_DIR/$REL"
+          scp -i key -P "$PORT" -o StrictHostKeyChecking=accept-new asikem-site.tar.gz "$SSH_USER@$HOST:$APP_DIR/$REL/"
+          $SSH "$SSH_USER@$HOST" "set -e
+            cd $APP_DIR/$REL && tar -xzf asikem-site.tar.gz && rm asikem-site.tar.gz
+            cd $APP_DIR
+            ln -sfn $REL current
+            # Restart the app (whichever method this host uses)
+            mkdir -p current/tmp && touch current/tmp/restart.txt
+            if command -v pm2 >/dev/null 2>&1; then pm2 reload asikem --update-env || true; fi
+            # Keep the 3 newest releases
+            ls -1dt releases/* | tail -n +4 | xargs -r rm -rf"
+          rm -f key

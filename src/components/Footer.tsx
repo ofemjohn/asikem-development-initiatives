@@ -2,10 +2,20 @@ import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "./Logo";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "./icons";
-import { nav, site, telHref, waHref } from "@/lib/site";
-import { services } from "@/lib/data";
+import { nav, site as org, telHref, waHref } from "@/lib/site";
+import { getServices, getSettings } from "@/lib/cms";
+import { XIcon, LinkedInIcon, YouTubeIcon } from "./icons";
 
-export function Footer() {
+export async function Footer() {
+  const [site, services] = await Promise.all([getSettings(), getServices()]);
+  const socials = [
+    { href: site.social.instagram, label: "Instagram", Icon: InstagramIcon },
+    { href: site.social.facebook, label: "Facebook", Icon: FacebookIcon },
+    { href: site.social.x, label: "X (Twitter)", Icon: XIcon },
+    { href: site.social.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
+    { href: site.social.youtube, label: "YouTube", Icon: YouTubeIcon },
+    { href: waHref(site.whatsapp), label: "WhatsApp", Icon: WhatsAppIcon },
+  ].filter((x): x is { href: string; label: string; Icon: typeof InstagramIcon } => Boolean(x.href));
   return (
     <footer className="relative overflow-hidden bg-navy-950 pb-28 text-white/70 md:pb-12">
       <div className="braid h-1.5 opacity-90" />
@@ -15,14 +25,10 @@ export function Footer() {
           <Logo light />
           <p className="mt-6 max-w-sm leading-relaxed">
             A Nigerian non-governmental organisation advancing human rights, the rights of women, children and vulnerable groups,
-            and youth empowerment since {site.founded}.
+            and youth empowerment since {org.founded}.
           </p>
           <div className="mt-6 flex gap-2">
-            {[
-              { href: site.social.instagram, label: "Instagram @asikemdev", Icon: InstagramIcon },
-              { href: site.social.facebook, label: "Facebook — Asikem Dev", Icon: FacebookIcon },
-              { href: waHref(), label: "WhatsApp", Icon: WhatsAppIcon },
-            ].map(({ href, label, Icon }) => (
+            {socials.map(({ href, label, Icon }) => (
               <a
                 key={label}
                 href={href}
@@ -104,11 +110,11 @@ export function Footer() {
       </div>
 
       <div className="container-x relative mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm md:flex-row md:items-center md:justify-between">
-        <p>© 2026 {site.name}. All rights reserved.</p>
+        <p>© 2026 {org.name}. All rights reserved.</p>
         <p className="text-white/50">
           Emergency number:{" "}
-          <a href="tel:112" className="font-semibold text-white/80 hover:text-white">
-            112
+          <a href={telHref(site.emergencyNumber)} className="font-semibold text-white/80 hover:text-white">
+            {site.emergencyNumber}
           </a>
         </p>
       </div>

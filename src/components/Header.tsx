@@ -7,9 +7,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { Menu, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
-import { nav, site, telHref } from "@/lib/site";
+import { nav, telHref } from "@/lib/site";
 
-export function Header() {
+export function Header({ phone, hours }: { phone: string; hours: string }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -45,13 +45,13 @@ export function Header() {
       >
         <div className="container-x flex h-9 items-center justify-between text-xs">
           <p>
-            Need to talk? Confidential support, {site.hours}.{" "}
+            Need to talk? Confidential support, {hours}.{" "}
             <Link href="/get-help" className="font-semibold text-gold-300 underline-offset-4 hover:underline">
               How we can help
             </Link>
           </p>
-          <a href={telHref(site.phones[0])} className="inline-flex items-center gap-1.5 hover:text-white">
-            <Phone className="size-3" /> {site.phones[0]}
+          <a href={telHref(phone)} className="inline-flex items-center gap-1.5 hover:text-white">
+            <Phone className="size-3" /> {phone}
           </a>
         </div>
       </div>

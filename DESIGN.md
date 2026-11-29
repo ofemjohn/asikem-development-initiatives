@@ -5,7 +5,7 @@
 - **Tailwind CSS v4** — design tokens live in `src/app/globals.css` (`@theme`).
 - **Motion** (`motion/react`) — scroll reveals, counters, filter transitions. All respect `prefers-reduced-motion`.
 - **Lucide** icons; brand icons (Instagram, Facebook, WhatsApp) are inline SVG in `src/components/icons.tsx`.
-- Next step: a CMS (e.g. Payload CMS, which runs inside Next.js) so the content editors can post news, photos and videos. Mock content lives in `src/lib/data.ts` with the same shape the CMS will return.
+- **Payload CMS** (inside Next.js) powers the admin at `/admin`; content is read through `src/lib/cms.ts`. See README and DEPLOYMENT.md.
 
 ## Brand
 | Token | Hex | From the logo |
@@ -29,12 +29,11 @@ Motif: the woven **braid** stripe from the logo's ring marks the edge of every h
 7. **Light on data** — static pages, no heavy libraries, and lazy-loaded map.
 
 ## Homepage hero
-Full-bleed photo slideshow with a slow cross-fade and gentle zoom, a pause button, and no motion for reduced-motion users. Add photos to `public/hero/` and set `src` in `heroSlides` (`src/lib/data.ts`).
+Full-bleed photo slideshow with a slow cross-fade and gentle zoom, a pause button, and no motion for reduced-motion users. Photos are managed in the admin under Pages → Homepage.
 
 ## Sitemap
 Home · About · What we do (3 pillars → 10 service pages) · News & stories (filterable) → article · Gallery (album/type filters + lightbox) · Get help · Get involved (donate / volunteer / partner) · Contact (form + map)
 
-## Placeholders to replace before launch
-- Photos/videos: `Photo` component renders branded gradient placeholders.
-- Impact numbers, mission/vision wording, team, milestones, donation amounts, bank details.
-- Contact form is mocked (no email sent yet).
+## Content to replace before launch (all editable in /admin)
+- Placeholder photos from the seed (marked "PLACEHOLDER"), team members, impact numbers, milestones.
+- Mission/vision wording, example news posts, donation amounts, bank details.
