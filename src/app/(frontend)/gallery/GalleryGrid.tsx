@@ -10,6 +10,8 @@ import type { GalleryItem } from "@/lib/cms";
 
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const albums = ["All", ...Array.from(new Set(items.map((m) => m.album)))];
+  const hasVideo = items.some((m) => m.type === "video");
+  const hasPhoto = items.some((m) => m.type === "photo");
   const [album, setAlbum] = useState("All");
   const [type, setType] = useState<"all" | "photo" | "video">("all");
   const [open, setOpen] = useState<number | null>(null);
@@ -42,7 +44,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
     <>
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
-          {albums.map((a) => (
+          {albums.length > 2 && albums.map((a) => (
             <button
               key={a}
               onClick={() => setAlbum(a)}
@@ -56,6 +58,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             </button>
           ))}
         </div>
+        {hasVideo && hasPhoto ? (
         <div className="inline-flex self-start rounded-full border border-line bg-white p-1">
           {(["all", "photo", "video"] as const).map((t) => (
             <button
@@ -71,6 +74,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             </button>
           ))}
         </div>
+        ) : null}
       </div>
 
       <motion.div layout className="mt-10 grid auto-rows-[14rem] grid-cols-2 gap-3 md:auto-rows-[18rem] md:grid-cols-3 md:gap-4">

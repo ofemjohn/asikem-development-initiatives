@@ -17,7 +17,7 @@ export default async function GetInvolvedPage() {
       <PageHero
         eyebrow="Get involved"
         title="Your time, skills and support change lives."
-        intro="Join us as a volunteer, partner with us on programmes, or give to keep our services free."
+        intro="Join us as a volunteer, partner with us, or support our work."
       >
         <div className="mt-10 flex flex-wrap gap-3">
           <Button href="#donate" variant="gold">Donate</Button>
@@ -30,9 +30,9 @@ export default async function GetInvolvedPage() {
       <section id="donate" className="scroll-mt-24 py-24 md:py-32">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <Reveal className="lg:col-span-5">
-            <SectionHeading eyebrow="Donate" title="Keep our services free for those who need them." />
+            <SectionHeading eyebrow="Donate" title="Support our work." />
             <p className="mt-6 text-lg text-ink-soft">
-              Every naira goes toward safe spaces, counselling, legal support and mentoring for women and young people.
+              Your support helps us continue our work with women, children, youth and vulnerable groups.
             </p>
             {hasBank ? (
               <div className="mt-8 rounded-[var(--radius-card)] border border-dashed border-gold-500 bg-gold-100/40 p-6">
@@ -63,6 +63,7 @@ export default async function GetInvolvedPage() {
               </Button>
             ) : null}
           </Reveal>
+          {gifts.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
             {gifts.map((g, i) => (
               <Reveal key={g.amount} delay={i * 0.06}>
@@ -74,6 +75,7 @@ export default async function GetInvolvedPage() {
               </Reveal>
             ))}
           </div>
+          ) : null}
         </div>
       </section>
 
@@ -81,7 +83,7 @@ export default async function GetInvolvedPage() {
       <section id="volunteer" className="scroll-mt-24 bg-white py-24 md:py-32">
         <div className="container-x grid items-center gap-14 lg:grid-cols-2">
           <Reveal>
-            <Photo tone="leaf" label="Volunteers at a community outreach" className="aspect-[5/4] rounded-[2rem] rounded-br-[7rem]" />
+            <Photo image={donate.volunteerImage} sizes="(min-width: 1024px) 50vw, 100vw" tone="leaf" label="Volunteers" className="aspect-[5/4] rounded-[2rem] rounded-br-[7rem]" />
           </Reveal>
           <Reveal delay={0.1}>
             <SectionHeading eyebrow="Volunteer" title="Lend your skills." intro="We welcome volunteers who share our commitment to dignity and safety." />
@@ -114,7 +116,7 @@ export default async function GetInvolvedPage() {
               <div className="relative grid gap-10 lg:grid-cols-2">
                 <SectionHeading light eyebrow="Partner with us" title="Work with us for greater impact." intro="We collaborate with NGOs, development agencies, schools, faith and community groups, and the private sector." />
                 <ul className="space-y-4 self-center">
-                  {["Co-design and fund programmes", "Refer clients to our services", "Host outreach in your school or community", "Sponsor livelihood start-up kits"].map((t) => (
+                  {["Co-design and fund programmes", "Refer clients to our services", "Host outreach in your school or community"].map((t) => (
                     <li key={t} className="flex gap-3 text-lg">
                       <Check className="mt-1 size-5 shrink-0 text-gold-300" /> {t}
                     </li>

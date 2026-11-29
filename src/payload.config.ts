@@ -7,10 +7,9 @@ import { buildConfig } from "payload";
 import sharp from "sharp";
 import { fileURLToPath } from "url";
 
-import { Gallery } from "./payload/collections/Gallery";
+import { Videos } from "./payload/collections/Videos";
 import { Media } from "./payload/collections/Media";
 import { Messages } from "./payload/collections/Messages";
-import { Posts } from "./payload/collections/Posts";
 import { Services } from "./payload/collections/Services";
 import { Team } from "./payload/collections/Team";
 import { Users } from "./payload/collections/Users";
@@ -50,7 +49,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Posts, Gallery, Media, Services, Team, Messages, Users],
+  collections: [Media, Videos, Services, Team, Messages, Users],
   globals: [Homepage, About, Donate, SiteSettings],
   editor: lexicalEditor(),
   graphQL: { disable: true },

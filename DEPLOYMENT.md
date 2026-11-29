@@ -21,6 +21,9 @@ Ask them (support.go54.com) — these decide the exact clicks below:
 2. **How Node apps are run** on the JavaScript plan: DirectAdmin “Setup Node.js App” (CloudLinux/Passenger), PM2 over SSH, or something else? What is the **startup file** setting and which **port** does the app listen on?
 3. Is there a **request body / upload size limit** in front of Node (nginx/Apache)? We allow up to 100 MB.
 4. Is the `sqlite3` command available over SSH? (Used by the backup script; optional.)
+5. The sales page says **DirectAdmin** but the knowledge-base Node.js guide (2023) shows **cPanel** — which panel does the plan use today?
+6. SSH is described as **“jailed”** in the knowledge base — are `rsync`, `tar` and symlinks (`ln -s`) allowed? The automatic deploy uses them.
+7. Can the app run as **one instance only** (e.g. Passenger `PassengerMaxPoolSize 1`) and **stay running when idle**? Several copies would delay admin edits from showing on the site; idle shutdown makes the first visitor wait.
 
 ---
 

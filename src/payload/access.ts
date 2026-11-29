@@ -15,8 +15,3 @@ export const adminOrSelf: Access = ({ req }) => {
   return { id: { equals: user.id } };
 };
 
-/** Public sees published documents only; logged-in editors see drafts too. */
-export const publishedOrLoggedIn: Access = ({ req }) => {
-  if (req.user) return true;
-  return { _status: { equals: "published" } };
-};

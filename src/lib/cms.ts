@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import { getPayload } from "payload";
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 import { CMS_TAG } from "@/payload/hooks";
-import type { Media as MediaDoc, Post as PostDoc } from "@/payload-types";
+import type { Media as MediaDoc } from "@/payload-types";
 import { siteDefaults } from "./site";
 
 /**
@@ -41,7 +41,7 @@ export function toImg(m: number | MediaDoc | null | undefined, size?: Size): Img
   const useSize = s?.url && s.width && s.height;
   return {
     url: rel(useSize ? s.url! : m.url),
-    alt: m.alt || "",
+    alt: m.alt || "Photo from Asikem Development Initiatives",
     width: (useSize ? s.width : m.width) || 1600,
     height: (useSize ? s.height : m.height) || 1000,
     focal: m.focalX != null && m.focalY != null ? `${m.focalX}% ${m.focalY}%` : undefined,
@@ -51,17 +51,6 @@ function toFile(m: number | MediaDoc | null | undefined): FileRef | null {
   if (!m || typeof m !== "object" || !m.url || !m.mimeType) return null;
   return { url: rel(m.url), mimeType: m.mimeType };
 }
-const categoryTone: Record<string, Tone> = { News: "navy", Story: "leaf", Event: "gold", Press: "ocean" };
-
-function wordCount(node: unknown): number {
-  if (!node || typeof node !== "object") return 0;
-  const n = node as { text?: string; children?: unknown[]; root?: unknown };
-  let c = typeof n.text === "string" ? n.text.split(/\s+/).filter(Boolean).length : 0;
-  if (n.root) c += wordCount(n.root);
-  if (Array.isArray(n.children)) for (const ch of n.children) c += wordCount(ch);
-  return c;
-}
-
 // ---------- settings ----------
 export type Settings = {
   phones: string[];
@@ -119,6 +108,7 @@ export const getHomepage = cached("homepage", async () => {
       tone: (s.tone || "navy") as Tone,
     })),
     stats: (h.stats ?? []).map((s) => ({ value: s.value, suffix: s.suffix || "", label: s.label, note: s.note || "" })),
+    approachImage: toImg(h.approachImage, "card"),
   };
 });
 
@@ -139,10 +129,11 @@ export const getAbout = cached("about", async () => {
 
 // ---------- donate ----------
 export const getDonate = cached("donate", async () => {
-  const d = await (await payload()).findGlobal({ slug: "donate", depth: 0 });
+  const d = await (await payload()).findGlobal({ slug: "donate", depth: 1 });
   return {
     bank: { accountName: d.bank?.accountName || "", bankName: d.bank?.bankName || "", accountNumber: d.bank?.accountNumber || "" },
     onlineUrl: d.onlineUrl || "",
+    volunteerImage: toImg(d.volunteerImage, "card"),
     gifts: (d.gifts ?? []).map((g) => ({ amount: g.amount, text: g.text })),
   };
 });
@@ -173,59 +164,6 @@ export const getServices = cached("services", async (): Promise<Service[]> => {
   }));
 });
 
-// ---------- posts ----------
-export type Post = {
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: "News" | "Story" | "Event" | "Press";
-  date: string;
-  readMins: number;
-  tone: Tone;
-  featured: boolean;
-  cover: Img | null;
-  content: RichText;
-  videoUrl: string | null;
-  videoFile: FileRef | null;
-  photos: Img[];
-  hasVideo: boolean;
-};
-
-function mapPost(p: PostDoc): Post {
-  const videoFile = toFile(p.videoFile);
-  return {
-    slug: p.slug || String(p.id),
-    title: p.title,
-    excerpt: p.excerpt,
-    category: p.category,
-    date: p.publishedDate,
-    readMins: Math.max(1, Math.ceil((wordCount(p.content) + wordCount({ text: p.excerpt })) / 200)),
-    tone: categoryTone[p.category] ?? "navy",
-    featured: Boolean(p.featured),
-    cover: toImg(p.coverImage, "card"),
-    content: (p.content ?? null) as RichText,
-    videoUrl: p.videoUrl || null,
-    videoFile,
-    photos: (p.photos ?? []).map((m) => toImg(m, "card")).filter((x): x is Img => Boolean(x)),
-    hasVideo: Boolean(p.videoUrl || videoFile),
-  };
-}
-
-export const getPosts = cached("posts", async (): Promise<Post[]> => {
-  const { docs } = await (await payload()).find({
-    collection: "posts",
-    depth: 1,
-    limit: 200,
-    sort: "-publishedDate",
-    where: { _status: { equals: "published" } },
-  });
-  return docs.map(mapPost);
-});
-
-export async function getPost(slug: string) {
-  return (await getPosts()).find((p) => p.slug === slug) ?? null;
-}
-
 // ---------- gallery ----------
 export type GalleryItem = {
   id: string;
@@ -242,20 +180,51 @@ export type GalleryItem = {
 
 const albumTone: Record<string, Tone> = { Advocacy: "gold", "Safe space": "navy", Mentoring: "leaf", Empowerment: "gold", "Legal support": "ocean", Environment: "leaf" };
 
+const span = (w?: number | null, h?: number | null): GalleryItem["span"] =>
+  w && h ? (w / h > 1.45 ? "wide" : h / w > 1.2 ? "tall" : undefined) : undefined;
+
+/** Gallery = every uploaded photo/video marked “Show in gallery” + video links, newest first. */
 export const getGallery = cached("gallery", async (): Promise<GalleryItem[]> => {
-  const { docs } = await (await payload()).find({ collection: "gallery", depth: 1, limit: 300, sort: "-date" });
-  return docs.map((g) => ({
-    id: String(g.id),
-    type: g.type,
-    caption: g.caption,
-    album: g.album,
-    tone: albumTone[g.album] ?? "navy",
-    span: g.size === "tall" || g.size === "wide" ? g.size : undefined,
-    image: toImg(g.image, "card"),
-    full: toImg(g.image, "hero"),
-    videoUrl: g.videoUrl || null,
-    videoFile: toFile(g.videoFile),
-  }));
+  const p = await payload();
+  const [uploads, links] = await Promise.all([
+    p.find({ collection: "media", depth: 0, limit: 500, sort: "-date", where: { showInGallery: { not_equals: false } } }),
+    p.find({ collection: "videos", depth: 1, limit: 200, sort: "-date" }),
+  ]);
+  const items: (GalleryItem & { date: string })[] = [];
+  for (const m of uploads.docs) {
+    const isVideo = m.mimeType?.startsWith("video");
+    if (!isVideo && !m.mimeType?.startsWith("image")) continue;
+    const album = m.album || "Other";
+    items.push({
+      id: `m${m.id}`,
+      type: isVideo ? "video" : "photo",
+      caption: m.alt || "",
+      album,
+      tone: albumTone[album] ?? "navy",
+      span: isVideo ? undefined : span(m.width, m.height),
+      image: toImg(m, "card"),
+      full: toImg(m, "hero"),
+      videoUrl: null,
+      videoFile: isVideo ? toFile(m) : null,
+      date: m.date || m.createdAt,
+    });
+  }
+  for (const v of links.docs) {
+    const album = v.album || "Other";
+    items.push({
+      id: `v${v.id}`,
+      type: "video",
+      caption: v.caption,
+      album,
+      tone: albumTone[album] ?? "navy",
+      image: toImg(v.thumbnail, "card"),
+      full: toImg(v.thumbnail, "hero"),
+      videoUrl: v.videoUrl || null,
+      videoFile: null,
+      date: v.date || v.createdAt,
+    });
+  }
+  return items.sort((a, b) => b.date.localeCompare(a.date));
 });
 
 // ---------- team ----------

@@ -32,8 +32,8 @@ Motif: the woven **braid** stripe from the logo's ring marks the edge of every h
 Full-bleed photo slideshow with a slow cross-fade and gentle zoom, a pause button, and no motion for reduced-motion users. Photos are managed in the admin under Pages → Homepage.
 
 ## Sitemap
-Home · About · What we do (3 pillars → 10 service pages) · News & stories (filterable) → article · Gallery (album/type filters + lightbox) · Get help · Get involved (donate / volunteer / partner) · Contact (form + map)
+Home · About · What we do (3 pillars → 10 service pages) · Gallery (album/type filters + lightbox) · Get help · Get involved (donate / volunteer / partner) · Contact (form + map)
 
 ## Content to replace before launch (all editable in /admin)
 - Placeholder photos from the seed (marked "PLACEHOLDER"), team members, impact numbers, milestones.
-- Mission/vision wording, example news posts, donation amounts, bank details.
+- Mission/vision wording, impact numbers, donation amounts, bank details (sections stay hidden until the client adds real content).

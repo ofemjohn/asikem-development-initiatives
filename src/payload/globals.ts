@@ -92,10 +92,19 @@ export const Homepage: GlobalConfig = {
       ],
     },
     {
+      name: "approachImage",
+      type: "upload",
+      relationTo: "media",
+      label: "“Our approach” photo",
+      filterOptions: { mimeType: { contains: "image" } },
+      admin: { description: "Shown beside “Barriers are connected. So is our response.” An upright (portrait) photo works best." },
+    },
+    {
       name: "stats",
       type: "array",
       label: "Impact numbers",
       maxRows: 4,
+      admin: { description: "Optional. Only add real, confirmed figures — the section is hidden while this is empty." },
       fields: [
         {
           type: "row",
@@ -136,8 +145,8 @@ export const About: GlobalConfig = {
 
 export const Donate: GlobalConfig = {
   slug: "donate",
-  label: "Donations",
-  admin: { group: "Pages", description: "Shown in the Donate section of the Get involved page." },
+  label: "Get involved page",
+  admin: { group: "Pages", description: "Donation details and the volunteer photo on the Get involved page." },
   access: { read: anyone, update: isAdmin },
   ...common,
   fields: [
@@ -156,12 +165,20 @@ export const Donate: GlobalConfig = {
         },
       ],
     },
+    {
+      name: "volunteerImage",
+      type: "upload",
+      relationTo: "media",
+      label: "Volunteer section photo",
+      filterOptions: { mimeType: { contains: "image" } },
+    },
     { name: "onlineUrl", type: "text", label: "Online giving link (optional)", admin: { description: "e.g. a Paystack or Flutterwave payment page." } },
     {
       name: "gifts",
       type: "array",
       label: "Example gift amounts",
       maxRows: 4,
+      admin: { description: "Optional. Hidden while empty." },
       fields: [
         { type: "row", fields: [{ name: "amount", type: "text", required: true, admin: { width: "25%" } }, { name: "text", type: "text", required: true, label: "What it provides", admin: { width: "75%" } }] },
       ],

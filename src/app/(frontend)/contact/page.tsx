@@ -65,7 +65,7 @@ export default async function ContactPage() {
           <Reveal delay={0.1} className="lg:col-span-7">
             <div className="rounded-[2rem] border border-line bg-white p-6 shadow-soft md:p-10">
               <h2 className="text-3xl text-navy-900">Send us a message</h2>
-              <p className="mt-2 mb-8 text-ink-soft">We reply within one working day.</p>
+              <p className="mt-2 mb-8 text-ink-soft">We will get back to you as soon as we can.</p>
               <ContactForm />
             </div>
           </Reveal>
@@ -83,6 +83,14 @@ export default async function ContactPage() {
               referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.address.mapQuery)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-navy-900 px-6 py-3 font-semibold text-white transition hover:bg-ocean-600"
+          >
+            Get directions
+          </a>
         </div>
       </section>
     </>

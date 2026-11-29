@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { QuickExit, WhatsAppFab } from "@/components/SafetyTools";
+import { BackToTop } from "@/components/BackToTop";
 import { getSettings } from "@/lib/cms";
 import { site as org } from "@/lib/site";
 import "./globals.css";
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0b3a5b" };
 
-// Pages render on request from cached CMS data, so new posts appear the moment they are published
+// Pages render on request from cached CMS data, so changes appear the moment they are saved
 // and the build never needs the live database.
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </main>
         <Footer />
         <QuickExit url={settings.quickExitUrl} />
+        <BackToTop />
         <WhatsAppFab number={settings.whatsapp} />
       </body>
     </html>

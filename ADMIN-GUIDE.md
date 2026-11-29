@@ -2,24 +2,32 @@
 
 Go to **asikemdev.org.ng/admin** and log in with your email and password.
 
-## Post news, a story or an event
-1. **News & stories → Create new**
-2. Fill in the **Title** and a **Short summary** (1–2 sentences — shown on cards and when shared on WhatsApp).
-3. **Cover photo:** click *Create new* to upload from your phone/computer, or *Choose from existing*.
-   - Describe the photo in a few words. **Never name or show the face of a survivor.**
-4. Write the **Story**. Use the toolbar (or type `/`) for headings, bold, lists, quotes and links.
-5. **Video:** paste a YouTube or Facebook link (best), or upload a short MP4.
-6. **Photo gallery:** add extra photos if you like.
-7. On the right: choose the **Category** and **Date**. Tick **Feature on the homepage** for the main story.
-8. **Save Draft** to keep working privately → **Publish** when ready. It appears on the site immediately.
+## Add photos and videos
+Everything you upload appears in the website **Gallery** straight away.
 
-To take something down: open it → ⋮ menu → **Unpublish** (or Delete).
+**Many photos at once (recommended)**
+1. **Photos & videos → Bulk Upload**, then drag in your photos/videos (or click to choose them).
+2. Click **Edit all** → *Select fields to edit* → **Album** (and **Date taken** if needed) → pick a value → **Apply Changes**.
+3. *Optional:* click each file on the left and type a short **Caption**. Do this **after** “Edit all”.
+4. Click **Save**. Done.
 
-## Add photos/videos to the Gallery
-**Gallery → Create new** → caption → *Photo* or *Video* → upload (or paste a video link) → choose the album → **Save**.
+**One photo:** **Photos & videos → Create New** → choose the file → caption → album → **Save**.
 
-## Change the homepage slideshow or impact numbers
-**Pages → Homepage.** Use landscape photos at least 2400 px wide, with the people on the **right** half (the headline sits on the left).
+**A YouTube or Facebook video:** **Video links → Create New** → caption → paste the link → **Save**. Best for longer videos — it costs the website no bandwidth.
+
+- **Never name or show the face of a survivor** in a photo or caption.
+- To keep a photo off the Gallery (e.g. one used only on the homepage), untick **Show in gallery**.
+- To remove a photo: tick it in the list → **Delete**.
+- Photos are resized and compressed automatically — upload the best quality you have. WhatsApp shrinks photos; for full quality send them as a **Document** or via Google Drive.
+
+## Change the homepage photos or impact numbers
+**Pages → Homepage.**
+- **Top slideshow:** landscape photos at least 2400 px wide, with the people on the **right** half (the headline sits on the left).
+- **“Our approach” photo:** an upright (portrait) photo.
+- **Impact numbers:** optional — only add real, confirmed figures. The section stays hidden while it is empty.
+
+Other page photos: **Pages → About page** (story photo), **Pages → Get involved page** (volunteer photo), and each service under **What we do**.
+
 
 ## Update phone numbers, address, hours, social links
 **Settings → Contact details & links** (Admins only). Changes show across the whole site.
@@ -32,5 +40,4 @@ To take something down: open it → ⋮ menu → **Unpublish** (or Delete).
 
 ## Good to know
 - Photos are resized and compressed automatically — upload the best quality you have.
-- Every save keeps a history: open a post → **Versions** to see or restore earlier versions.
 - Forgot your password? Use *Forgot password?* on the login page (needs the site email to be set up).

@@ -9,7 +9,7 @@ export default async function GalleryPage() {
   const media = await getGallery();
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Photos & videos." intro="Moments from our outreach, programmes and events across Nigeria." />
+      <PageHero eyebrow="Gallery" title="Photos & videos." intro="Moments from our outreach, programmes and events." />
       <section className="py-16 md:py-24">
         <div className="container-x">
           {media.length ? (

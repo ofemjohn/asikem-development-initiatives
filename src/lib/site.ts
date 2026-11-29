@@ -15,7 +15,7 @@ export const siteDefaults = {
   address: {
     line1: "Suite 067, Trinity House",
     line2: "Mabushi, Abuja FCT",
-    mapQuery: "Trinity House, Mabushi, Abuja",
+    mapQuery: "3FM4+28V Trinity House, Mabushi, Ndawuse 900108, Federal Capital Territory",
   },
   hours: "Monday – Friday, 9:00am – 5:00pm",
   social: {
@@ -30,7 +30,6 @@ export const siteDefaults = {
 export const nav = [
   { href: "/about", label: "About" },
   { href: "/what-we-do", label: "What we do" },
-  { href: "/news", label: "News & stories" },
   { href: "/gallery", label: "Gallery" },
   { href: "/get-involved", label: "Get involved" },
   { href: "/contact", label: "Contact" },

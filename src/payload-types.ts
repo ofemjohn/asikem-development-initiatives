@@ -67,9 +67,8 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    posts: Post;
-    gallery: Gallery;
     media: Media;
+    videos: Video;
     services: Service;
     team: Team;
     messages: Message;
@@ -81,9 +80,8 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    posts: PostsSelect<false> | PostsSelect<true>;
-    gallery: GallerySelect<false> | GallerySelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     team: TeamSelect<false> | TeamSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
@@ -138,59 +136,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * News, stories, events and press releases. Save as a draft, then press Publish when ready.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
- */
-export interface Post {
-  id: number;
-  title: string;
-  /**
-   * One or two sentences shown on cards and when shared on WhatsApp/Facebook.
-   */
-  excerpt: string;
-  coverImage?: (number | null) | Media;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Paste a YouTube, Facebook, Vimeo or Instagram video link. Recommended for videos: it plays smoothly and does not use the website's bandwidth.
-   */
-  videoUrl?: string | null;
-  /**
-   * MP4, ideally under 50 MB. For longer videos use a YouTube link above.
-   */
-  videoFile?: (number | null) | Media;
-  photos?: (number | Media)[] | null;
-  /**
-   * Filled in automatically from the title. Only change it if you need a different link.
-   */
-  slug?: string | null;
-  category: 'News' | 'Story' | 'Event' | 'Press';
-  publishedDate: string;
-  /**
-   * The newest featured post is shown largest on the homepage.
-   */
-  featured?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Every photo, video and document uploaded to the site. Photos are resized and compressed automatically.
+ * Click “Bulk upload” to add many photos or videos at once. They appear in the website Gallery straight away. Photos are resized and compressed automatically.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -198,10 +144,20 @@ export interface Post {
 export interface Media {
   id: number;
   /**
-   * A short description for people using screen readers, e.g. “Girls at a mentoring session in Kubwa”. Do not name survivors.
+   * Optional. A few words shown under the photo and read aloud to blind visitors, e.g. “School outreach in Mabushi”. Never name survivors.
    */
-  alt: string;
-  caption?: string | null;
+  alt?: string | null;
+  /**
+   * Groups photos on the Gallery page.
+   */
+  album?:
+    | ('Advocacy' | 'Safe space' | 'Mentoring' | 'Empowerment' | 'Legal support' | 'Environment' | 'Events' | 'Other')
+    | null;
+  date?: string | null;
+  /**
+   * Untick for photos that should only appear elsewhere on the site.
+   */
+  showInGallery?: boolean | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -241,27 +197,23 @@ export interface Media {
   };
 }
 /**
- * Photos and videos shown on the Gallery page and the homepage strip.
+ * Add a YouTube or Facebook video to the Gallery by pasting its link. Best for longer videos.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gallery".
+ * via the `definition` "videos".
  */
-export interface Gallery {
+export interface Video {
   id: number;
   caption: string;
-  type: 'photo' | 'video';
-  image?: (number | null) | Media;
   /**
    * Paste a YouTube, Facebook, Vimeo or Instagram video link. Recommended for videos: it plays smoothly and does not use the website's bandwidth.
    */
-  videoUrl?: string | null;
-  /**
-   * MP4, ideally under 50 MB.
-   */
-  videoFile?: (number | null) | Media;
-  album: 'Advocacy' | 'Safe space' | 'Mentoring' | 'Empowerment' | 'Legal support' | 'Environment' | 'Events' | 'Other';
-  date: string;
-  size?: ('normal' | 'tall' | 'wide') | null;
+  videoUrl: string;
+  thumbnail?: (number | null) | Media;
+  album?:
+    | ('Advocacy' | 'Safe space' | 'Mentoring' | 'Empowerment' | 'Legal support' | 'Environment' | 'Events' | 'Other')
+    | null;
+  date?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -412,16 +364,12 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'posts';
-        value: number | Post;
-      } | null)
-    | ({
-        relationTo: 'gallery';
-        value: number | Gallery;
-      } | null)
-    | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'videos';
+        value: number | Video;
       } | null)
     | ({
         relationTo: 'services';
@@ -483,47 +431,13 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts_select".
- */
-export interface PostsSelect<T extends boolean = true> {
-  title?: T;
-  excerpt?: T;
-  coverImage?: T;
-  content?: T;
-  videoUrl?: T;
-  videoFile?: T;
-  photos?: T;
-  slug?: T;
-  category?: T;
-  publishedDate?: T;
-  featured?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gallery_select".
- */
-export interface GallerySelect<T extends boolean = true> {
-  caption?: T;
-  type?: T;
-  image?: T;
-  videoUrl?: T;
-  videoFile?: T;
-  album?: T;
-  date?: T;
-  size?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  caption?: T;
+  album?: T;
+  date?: T;
+  showInGallery?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -569,6 +483,19 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  caption?: T;
+  videoUrl?: T;
+  thumbnail?: T;
+  album?: T;
+  date?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -699,6 +626,13 @@ export interface Homepage {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Shown beside “Barriers are connected. So is our response.” An upright (portrait) photo works best.
+   */
+  approachImage?: (number | null) | Media;
+  /**
+   * Optional. Only add real, confirmed figures — the section is hidden while this is empty.
+   */
   stats?:
     | {
         value: number;
@@ -761,7 +695,7 @@ export interface About {
   createdAt?: string | null;
 }
 /**
- * Shown in the Donate section of the Get involved page.
+ * Donation details and the volunteer photo on the Get involved page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "donate".
@@ -773,10 +707,14 @@ export interface Donate {
     bankName?: string | null;
     accountNumber?: string | null;
   };
+  volunteerImage?: (number | null) | Media;
   /**
    * e.g. a Paystack or Flutterwave payment page.
    */
   onlineUrl?: string | null;
+  /**
+   * Optional. Hidden while empty.
+   */
   gifts?:
     | {
         amount: string;
@@ -850,6 +788,7 @@ export interface HomepageSelect<T extends boolean = true> {
         tone?: T;
         id?: T;
       };
+  approachImage?: T;
   stats?:
     | T
     | {
@@ -904,6 +843,7 @@ export interface DonateSelect<T extends boolean = true> {
         bankName?: T;
         accountNumber?: T;
       };
+  volunteerImage?: T;
   onlineUrl?: T;
   gifts?:
     | T

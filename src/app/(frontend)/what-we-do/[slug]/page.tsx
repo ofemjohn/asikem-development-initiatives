@@ -8,7 +8,7 @@ import { Reveal } from "@/components/motion";
 import { HelpBand } from "@/components/HelpBand";
 import { serviceIcons, toneClasses } from "@/components/icons";
 import { RichText } from "@/components/RichText";
-import { getServices } from "@/lib/cms";
+import { getServices, getSettings } from "@/lib/cms";
 
 export async function generateMetadata({ params }: PageProps<"/what-we-do/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/what-we-do/[slug]
 
 export default async function ServicePage({ params }: PageProps<"/what-we-do/[slug]">) {
   const { slug } = await params;
-  const services = await getServices();
+  const [services, site] = await Promise.all([getServices(), getSettings()]);
   const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
   const Icon = serviceIcons[service.icon] ?? serviceIcons.HeartHandshake;
@@ -52,7 +52,7 @@ export default async function ServicePage({ params }: PageProps<"/what-we-do/[sl
             <aside className="rounded-[var(--radius-card)] border border-line bg-white p-8 shadow-soft lg:sticky lg:top-32">
               <h2 className="text-2xl text-navy-900">How to access this service</h2>
               <ul className="mt-6 space-y-4">
-                {["Free of charge", "Confidential — you decide what is shared", "Walk in, call or WhatsApp us", "Referrals welcome from schools and partners"].map((t) => (
+                {["Confidential — you decide what is shared", "Call, WhatsApp or visit our Abuja office", site.hours].map((t) => (
                   <li key={t} className="flex gap-3">
                     <span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full ${toneClasses.leaf.chip}`}>
                       <Check className="size-3.5" />

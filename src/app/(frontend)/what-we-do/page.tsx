@@ -17,7 +17,7 @@ export default async function WhatWeDoPage() {
       <PageHero
         eyebrow="What we do"
         title="Protect. Empower. Advocate."
-        intro="Our services are free, confidential and built around the needs of women, girls, young people and underserved communities."
+        intro="Our services for women, children, girls, youths, vulnerable groups and underserved communities."
       >
         <div className="mt-10 flex flex-wrap gap-2">
           {pillars.map((p) => (

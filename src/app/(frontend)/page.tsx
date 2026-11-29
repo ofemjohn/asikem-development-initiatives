@@ -6,15 +6,13 @@ import { Counter, Reveal } from "@/components/motion";
 import { serviceIcons, toneClasses } from "@/components/icons";
 import { HelpBand } from "@/components/HelpBand";
 import { HeroSlideshow } from "@/components/HeroSlideshow";
-import { getGallery, getHomepage, getPosts, getServices, getSettings } from "@/lib/cms";
+import { getGallery, getHomepage, getServices, getSettings } from "@/lib/cms";
 import type { HeroSlide } from "@/components/HeroSlideshow";
 import { pillars } from "@/lib/types";
-import { formatDate, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export default async function Home() {
-  const [home, posts, services, media, settings] = await Promise.all([getHomepage(), getPosts(), getServices(), getGallery(), getSettings()]);
-  const featured = posts.find((p) => p.featured) ?? posts[0];
-  const rest = posts.filter((p) => p !== featured);
+  const [home, services, media, settings] = await Promise.all([getHomepage(), getServices(), getGallery(), getSettings()]);
   const { stats } = home;
   return (
     <>
@@ -63,7 +61,7 @@ export default async function Home() {
               <SectionHeading
                 eyebrow="What we do"
                 title="Support that meets people where they are."
-                intro="Services across protection, empowerment and advocacy — free and confidential for those who need them."
+                intro="Our work across protection, empowerment and advocacy for women, children, youth and vulnerable groups."
               />
             </Reveal>
             <Button href="/what-we-do" variant="outline" arrow className="self-start md:self-auto">
@@ -102,7 +100,7 @@ export default async function Home() {
       <section className="py-24 md:py-32">
         <div className="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <Reveal className="relative">
-            <Photo tone="leaf" label="Women's safe space session" className="aspect-[4/5] rounded-[2rem]" />
+            <Photo image={home.approachImage} sizes="(min-width: 1024px) 40vw, 100vw" tone="leaf" label="Our approach" className="aspect-[4/5] rounded-[2rem]" />
             <div className="absolute -right-4 -bottom-8 max-w-xs rounded-2xl bg-white p-6 shadow-lift md:-right-10">
               <Quote className="size-7 text-gold-500" />
               <p className="mt-3 font-display text-lg leading-snug text-navy-900">
@@ -161,59 +159,6 @@ export default async function Home() {
               </Reveal>
             ))}
           </dl>
-        </div>
-      </section>
-      ) : null}
-
-      {/* STORIES */}
-      {featured ? (
-      <section className="py-24 md:py-32">
-        <div className="container-x">
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-            <Reveal>
-              <SectionHeading eyebrow="News & stories" title="From the field." />
-            </Reveal>
-            <Button href="/news" variant="outline" arrow className="self-start md:self-auto">
-              All news
-            </Button>
-          </div>
-          <div className="mt-14 grid gap-8 lg:grid-cols-12">
-            <Reveal className="lg:col-span-7">
-              <Link href={`/news/${featured.slug}`} className="group block">
-                <div className="overflow-hidden rounded-[2rem]">
-                  <Photo
-                    image={featured.cover}
-                    tone={featured.tone}
-                    video={featured.hasVideo}
-                    label={featured.title}
-                    className="aspect-[16/10] transition duration-700 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <p className="eyebrow mt-6 text-leaf-600">
-                  {featured.category} · {formatDate(featured.date)}
-                </p>
-                <h3 className="mt-3 text-3xl leading-tight text-navy-900 group-hover:text-ocean-600 md:text-4xl">{featured.title}</h3>
-                <p className="mt-3 max-w-xl text-lg text-ink-soft">{featured.excerpt}</p>
-              </Link>
-            </Reveal>
-            <div className="flex flex-col gap-6 lg:col-span-5">
-              {rest.slice(0, 3).map((p, i) => (
-                <Reveal key={p.slug} delay={i * 0.08}>
-                  <Link href={`/news/${p.slug}`} className="group grid grid-cols-[7.5rem_1fr] items-center gap-5 md:grid-cols-[9rem_1fr]">
-                    <div className="overflow-hidden rounded-2xl">
-                      <Photo image={p.cover} sizes="160px" tone={p.tone} showTag={false} label={p.title} className="aspect-square transition duration-500 group-hover:scale-105" />
-                    </div>
-                    <div>
-                      <p className="eyebrow text-[0.65rem] text-leaf-600">
-                        {p.category} · {formatDate(p.date)}
-                      </p>
-                      <h3 className="mt-2 text-lg leading-snug text-navy-900 group-hover:text-ocean-600 md:text-xl">{p.title}</h3>
-                    </div>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
       ) : null}
@@ -322,7 +267,7 @@ function Hero({ slides, hours }: { slides: HeroSlide[]; hours: string }) {
           <Reveal delay={0.32}>
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/70">
               <span className="inline-flex items-center gap-2">
-                <Lock className="size-4 text-gold-300" /> Free · Confidential · You decide what happens next
+                <Lock className="size-4 text-gold-300" /> Confidential · You decide what happens next
               </span>
               <span className="inline-flex items-center gap-2">
                 <Clock className="size-4 text-gold-300" /> {hours}

@@ -9,14 +9,13 @@ import { telHref, waHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Get help",
-  description: "Free, confidential support for women, girls and young people in Abuja and across Nigeria.",
+  description: "Confidential support for women, girls and young people — call, WhatsApp or visit our Abuja office.",
 };
 
 const steps = [
-  { title: "Reach out", text: "Call, WhatsApp or walk in. You can stay anonymous if you prefer." },
-  { title: "We listen", text: "A trained staff member listens without judgement and explains your options." },
-  { title: "You decide", text: "Together we make a plan — counselling, legal support, safe space or referral. Nothing happens without your consent." },
-  { title: "We stay with you", text: "We follow up and walk with you for as long as you need us." },
+  { title: "Reach out", text: "Call, WhatsApp or visit our office during opening hours." },
+  { title: "We listen", text: "We listen without judgement and explain the support available." },
+  { title: "You decide", text: "You choose what happens next. Nothing happens without your consent." },
 ];
 
 export default async function GetHelpPage() {
@@ -32,7 +31,7 @@ export default async function GetHelpPage() {
             <p className="eyebrow flex items-center gap-3 text-gold-300">
               <span className="h-px w-8 bg-gold-300" /> Get help
             </p>
-            <h1 className="mt-5 text-4xl leading-[1.05] font-extrabold md:text-6xl">You are not alone. Talking to us is free and confidential.</h1>
+            <h1 className="mt-5 text-4xl leading-[1.05] font-extrabold md:text-6xl">You are not alone. We are here to listen.</h1>
             <p className="mt-6 max-w-xl text-lg text-white/85">
               If you, or someone you know, is experiencing violence, abuse or exploitation, we can help you understand your options
               and stay safe.
@@ -53,7 +52,7 @@ export default async function GetHelpPage() {
                 <WhatsAppIcon className="size-6" />
               </span>
               <span>
-                <span className="block text-xs text-ink-soft">WhatsApp — message any time</span>
+                <span className="block text-xs text-ink-soft">WhatsApp · {site.hours}</span>
                 <span className="text-lg font-semibold">Chat privately</span>
               </span>
             </a>
@@ -95,9 +94,9 @@ export default async function GetHelpPage() {
       <section className="py-24 md:py-28">
         <div className="container-x">
           <Reveal>
-            <SectionHeading eyebrow="What happens when you contact us" title="Four simple steps. You stay in control." />
+            <SectionHeading eyebrow="What happens when you contact us" title="Three simple steps. You stay in control." />
           </Reveal>
-          <ol className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-14 grid gap-5 md:grid-cols-3">
             {steps.map((s, i) => (
               <Reveal key={s.title} delay={i * 0.08}>
                 <li className="relative h-full rounded-[var(--radius-card)] border border-line bg-white p-7 shadow-soft">
@@ -135,9 +134,9 @@ export default async function GetHelpPage() {
       <section className="py-24">
         <div className="container-x grid gap-6 md:grid-cols-3">
           {[
-            { icon: ShieldCheck, title: "Confidential", text: "What you share stays private unless you agree otherwise, or someone's life is at risk." },
-            { icon: MessageCircle, title: "No judgement", text: "Whatever happened, it was not your fault. We will listen and believe you." },
-            { icon: MapPin, title: "Walk-in welcome", text: `${site.address.line1}, ${site.address.line2}. ${site.hours}.` },
+            { icon: ShieldCheck, title: "Confidential", text: "What you share with us is treated in confidence." },
+            { icon: MessageCircle, title: "No judgement", text: "Whatever happened, it was not your fault." },
+            { icon: MapPin, title: "Visit our office", text: `${site.address.line1}, ${site.address.line2}. ${site.hours}.` },
           ].map((c) => (
             <div key={c.title} className="flex gap-4">
               <c.icon className="mt-1 size-6 shrink-0 text-leaf-600" />

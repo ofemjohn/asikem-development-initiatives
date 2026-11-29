@@ -24,7 +24,7 @@ export default async function AboutPage() {
       <section className="py-24 md:py-32">
         <div className="container-x grid gap-14 lg:grid-cols-12 lg:gap-20">
           <Reveal className="lg:col-span-5">
-            <Photo image={about.image} tone="gold" label="Asikem team at a community outreach" className="aspect-[4/5] rounded-[2rem] rounded-tl-[7rem]" />
+            <Photo image={about.image} tone="gold" label="Asikem Development Initiatives" className="aspect-[4/5] rounded-[2rem] rounded-tl-[7rem]" />
           </Reveal>
           <div className="lg:col-span-7">
             <Reveal>
@@ -40,6 +40,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      {about.mission || about.vision || about.focus ? (
       <section className="bg-white py-24 md:py-28">
         <div className="container-x grid gap-5 md:grid-cols-3">
           {[
@@ -59,9 +60,12 @@ export default async function AboutPage() {
           ))}
         </div>
       </section>
+      ) : null}
 
+      {values.length || milestones.length ? (
       <section className="py-24 md:py-32">
         <div className="container-x grid gap-14 lg:grid-cols-2 lg:gap-20">
+          {values.length ? (
           <Reveal>
             <SectionHeading eyebrow="Our values" title="What guides our work." />
             <div className="mt-10 grid gap-6 sm:grid-cols-2">
@@ -73,6 +77,8 @@ export default async function AboutPage() {
               ))}
             </div>
           </Reveal>
+          ) : null}
+          {milestones.length ? (
           <Reveal delay={0.1}>
             <SectionHeading eyebrow="Our journey" title="Milestones." />
             <ol className="relative mt-10 space-y-8 border-l-2 border-line pl-8">
@@ -85,8 +91,10 @@ export default async function AboutPage() {
               ))}
             </ol>
           </Reveal>
+          ) : null}
         </div>
       </section>
+      ) : null}
 
       {team.length ? (
       <section className="bg-white py-24 md:py-28">
