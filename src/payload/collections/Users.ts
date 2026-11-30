@@ -43,7 +43,7 @@ export const Users: CollectionConfig = {
       defaultValue: "editor",
       options: [
         { label: "Admin — everything, including team logins", value: "admin" },
-        { label: "Editor — news, gallery and pages", value: "editor" },
+        { label: "Editor — photos, services and pages", value: "editor" },
       ],
       access: { update: isAdminField, create: isAdminField },
       saveToJWT: true,

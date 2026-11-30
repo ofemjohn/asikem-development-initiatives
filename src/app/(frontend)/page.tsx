@@ -10,6 +10,11 @@ import { getGallery, getHomepage, getServices, getSettings } from "@/lib/cms";
 import type { HeroSlide } from "@/components/HeroSlideshow";
 import { pillars } from "@/lib/types";
 import { site } from "@/lib/site";
+import { illustrations } from "@/seed/illustrations";
+
+/** Brand illustration for a service, as an inline SVG data URI (shown on the wide homepage cards). */
+const serviceArt = (slug: string) =>
+  illustrations[slug] ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(illustrations[slug])}` : null;
 
 export default async function Home() {
   const [home, services, media, settings] = await Promise.all([getHomepage(), getServices(), getGallery(), getSettings()]);
@@ -72,6 +77,7 @@ export default async function Home() {
             {services.map((s, i) => {
               const Icon = serviceIcons[s.icon] ?? serviceIcons.HeartHandshake;
               const big = i === 0 || i === 7;
+              const art = big ? serviceArt(s.slug) : null;
               return (
                 <Reveal key={s.slug} delay={(i % 4) * 0.06} className={big ? "sm:col-span-2" : ""}>
                   <Link
@@ -85,8 +91,15 @@ export default async function Home() {
                     >
                       <Icon className="size-6" />
                     </span>
-                    <h3 className={`mt-auto pt-6 text-2xl sm:pt-10 ${big ? "" : "text-navy-900"}`}>{s.title}</h3>
-                    <p className={`mt-2 leading-relaxed ${big ? "max-w-md opacity-85" : "text-ink-soft"}`}>{s.short}</p>
+                    {art ? (
+                      <span className="pointer-events-none mt-6 block aspect-[16/10] overflow-hidden rounded-2xl bg-white shadow-lift ring-1 ring-white/20 sm:absolute sm:top-7 sm:right-14 sm:bottom-7 sm:mt-0 sm:aspect-auto sm:w-[48%] transition duration-500 group-hover:scale-[1.02]">
+                        {/* Inline brand illustration (SVG data URI): no request, crisp at any size. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={art} alt="" className="size-full object-cover" />
+                      </span>
+                    ) : null}
+                    <h3 className={`mt-auto pt-6 text-2xl sm:pt-10 ${big ? (art ? "sm:max-w-[42%]" : "") : "text-navy-900"}`}>{s.title}</h3>
+                    <p className={`mt-2 leading-relaxed ${big ? `opacity-85 ${art ? "sm:max-w-[42%]" : "max-w-md"}` : "text-ink-soft"}`}>{s.short}</p>
                     <ArrowUpRight className="absolute top-7 right-7 size-5 opacity-40 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                   </Link>
                 </Reveal>

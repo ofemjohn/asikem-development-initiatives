@@ -85,14 +85,25 @@ Optional starter content (only for an empty database — skips anything that exi
 npm run seed
 ```
 
-## 5. Backups
-DirectAdmin → **Cron Jobs** → add:
+## 5. Backups (weekly, on the server only)
+DirectAdmin → **Cron Jobs**, every Sunday at 02:30 (server time, SAST):
 ```
-30 2 * * *  sh $HOME/asikem-app/current/backup.sh
+30 2 * * 0  sh /home/asikemde/asikem-app/live/backup.sh >> /home/asikemde/asikem-backups/backup.log 2>&1
 ```
-Keeps 14 days of database + uploads in `~/asikem-backups`. Download a copy off the server monthly.
+Everything goes to `~/asikem-backups` on the server. No duplicates:
+- `media/` — every photo/video is copied **once**; later runs only add files that are new. Files deleted from the site stay here.
+- `database/` — a compressed copy of the database, saved **only when the content changed** since the last run; the 4 newest are kept.
+- `backup.log` — one line per run.
 
-**Restore:** stop the app, `gunzip -c asikem-YYYY-MM-DD.db.gz > ~/asikem-data/asikem.db`, `tar -xzf media-….tar.gz -C ~/asikem-data`, start the app.
+**Restore** (in DirectAdmin → Terminal):
+```bash
+# database (pick the copy you want)
+gunzip -c ~/asikem-backups/database/asikem-YYYY-MM-DD.db.gz > ~/asikem-data/asikem.db
+# photos/videos (adds back anything missing; never overwrites)
+cp -an ~/asikem-backups/media/. ~/asikem-data/media/
+touch ~/asikem-app/live/tmp/restart.txt
+```
+The code itself is backed up on GitHub; the server can be rebuilt from it at any time.
 
 ## Changing the content structure later (developers)
 1. Edit collections/globals in `src/payload/`.
