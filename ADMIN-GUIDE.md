@@ -34,7 +34,7 @@ Services without a real photo show a drawn illustration. To replace one, open th
 **Settings → Contact details & links** (Admins only). Changes show across the whole site.
 
 ## Read contact-form messages
-**Inbox.** Treat these as confidential. Set the **Status** to *Replied* or *Closed* when handled. You'll get an email alert (without the message content) when a new one arrives.
+**Inbox.** Treat these as confidential. Set the **Status** to *Replied* or *Closed* when handled. The full message is also emailed to info@asikemdev.org: press **Reply** to answer someone who left an email address, or use the **Call** / **WhatsApp** links for a phone number.
 
 ## Add a staff login (Admins only)
 **Settings → Team logins → Create new.** Choose **Editor** for people who only post content.

@@ -38,17 +38,33 @@ export async function sendMessage(_prev: ContactState, form: FormData): Promise<
     const payload = await getPayload({ config });
     await payload.create({ collection: "messages", data: { name, contact, reason, message, status: "new" }, overrideAccess: true });
 
-    // Email alert (only if SMTP is configured). The alert does NOT include the message itself,
-    // because inbox emails are less private than the password-protected admin.
+    // Email the full message to the office inbox (only if email is configured), so staff can read
+    // and answer it straight from their email. A copy always stays in the admin Inbox.
     if (process.env.SMTP_HOST) {
       const settings = await getSettings();
       const adminUrl = `${process.env.NEXT_PUBLIC_SERVER_URL || ""}/admin/collections/messages`;
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+      const digits = contact.replace(/[^\d+]/g, "");
+      const isPhone = !isEmail && digits.replace("+", "").length >= 7;
+      const intl = digits.replace(/^\+/, "").replace(/^0/, "234"); // Nigerian 080… → 23480… for WhatsApp
+      const how = isEmail
+        ? `<a href="mailto:${esc(contact)}">${esc(contact)}</a> — just press <strong>Reply</strong> to answer.`
+        : isPhone
+          ? `${esc(contact)} — <a href="tel:${esc(digits)}">Call</a> · <a href="https://wa.me/${esc(intl)}">WhatsApp</a>`
+          : esc(contact);
       await payload
         .sendEmail({
           to: settings.emails.notify,
-          subject: `New website message${reason ? ` — ${reason}` : ""}`,
-          html: `<p>A new message was sent through the website contact form by <strong>${esc(name)}</strong>.</p>
-                 <p>Read it in the admin inbox: <a href="${adminUrl}">${adminUrl}</a></p>`,
+          ...(isEmail ? { replyTo: `${name.replace(/["<>]/g, "")} <${contact}>` } : {}),
+          subject: `Website message from ${name}${reason ? ` — ${reason}` : ""}`,
+          html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1d2733">
+                 <p style="margin:0 0 4px"><strong>From:</strong> ${esc(name)}</p>
+                 <p style="margin:0 0 4px"><strong>Contact:</strong> ${how}</p>
+                 ${reason ? `<p style="margin:0 0 4px"><strong>About:</strong> ${esc(reason)}</p>` : ""}
+                 <div style="margin:16px 0;padding:14px 16px;background:#f7f5ef;border-left:4px solid #d7a141;white-space:pre-wrap">${esc(message)}</div>
+                 <p style="margin:0;color:#667">Sent from the contact form on asikemdev.org. Also saved in the <a href="${adminUrl}">website inbox</a>.
+                 Please treat this message as confidential.</p></div>`,
+          text: `From: ${name}\nContact: ${contact}${reason ? `\nAbout: ${reason}` : ""}\n\n${message}\n\n— Sent from the contact form on asikemdev.org (also saved in the website inbox: ${adminUrl}). Please treat this message as confidential.`,
         })
         .catch((e: unknown) => payload.logger.error({ err: e }, "Contact alert email failed"));
     }
