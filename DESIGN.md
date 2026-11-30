@@ -22,7 +22,7 @@ Motif: the woven **braid** stripe from the logo's ring marks the edge of every h
 ## UX principles (from research)
 1. **Five-second clarity** — the homepage hero says what Asikem does, for whom, and offers two paths: *Get confidential help* and *Explore our work*.
 2. **Two audiences, two primary actions** — people needing help (Get help) and supporters (Support our work, in gold, top-right where donors look first).
-3. **Trauma-informed safety** — an always-visible red **Exit this page** button (or Esc twice) that replaces history and opens a neutral page. This follows the GOV.UK “Exit a page quickly” and NSW Quick Exit patterns. A one-time note per visit (sessionStorage only) and a hover tooltip explain it. The Get help page explains its limits: it does not clear browsing history.
+3. **Trauma-informed safety** — *(currently switched off: `SHOW_QUICK_EXIT` in `src/lib/site.ts`)* an always-visible red **Exit this page** button (or Esc twice) that replaces history and opens a neutral page. This follows the GOV.UK “Exit a page quickly” and NSW Quick Exit patterns. A one-time note per visit (sessionStorage only) and a hover tooltip explain it. The Get help page explains its limits: it does not clear browsing history.
 4. **WhatsApp-first contact** — a floating WhatsApp button, click-to-call numbers and a WhatsApp share button on stories, matching how people in Nigeria communicate.
 5. **Proof of impact** — stats, stories and a gallery show the work.
 6. **Accessibility (WCAG 2.2 AA target)** — skip link, visible gold focus rings, 44px+ touch targets, semantic landmarks, reduced-motion support.

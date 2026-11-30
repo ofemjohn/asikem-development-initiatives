@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { QuickExit, WhatsAppFab } from "@/components/SafetyTools";
 import { BackToTop } from "@/components/BackToTop";
 import { getSettings } from "@/lib/cms";
-import { site as org } from "@/lib/site";
+import { site as org, SHOW_QUICK_EXIT } from "@/lib/site";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
         <Footer />
-        <QuickExit url={settings.quickExitUrl} />
+        {SHOW_QUICK_EXIT ? <QuickExit url={settings.quickExitUrl} /> : null}
         <BackToTop />
         <WhatsAppFab number={settings.whatsapp} />
       </body>

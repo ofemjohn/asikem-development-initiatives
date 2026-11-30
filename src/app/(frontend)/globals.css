@@ -74,7 +74,8 @@
     html { scroll-behavior: auto; }
     /* Run each animation once (instantly) — without the iteration count, endless loops like the
        marquees would repeat thousands of times a second. */
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    /* The two slow scrolling bands (.animate-marquee) keep moving on purpose — client request. */
+    *:not(.animate-marquee), *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
 }
 

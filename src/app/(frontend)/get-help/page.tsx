@@ -5,7 +5,7 @@ import { Reveal } from "@/components/motion";
 import { SectionHeading } from "@/components/ui";
 import { WhatsAppIcon, serviceIcons, toneClasses } from "@/components/icons";
 import { getServices, getSettings } from "@/lib/cms";
-import { telHref, waHref } from "@/lib/site";
+import { SHOW_QUICK_EXIT, telHref, waHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Get help",
@@ -80,12 +80,19 @@ export default async function GetHelpPage() {
           <div className="max-w-3xl">
             <h2 className="font-sans text-lg font-bold text-navy-900">Staying safe online</h2>
             <p className="mt-2 leading-relaxed text-ink-soft">
-              If someone may check your phone or computer, use a private or incognito window. Press the red{" "}
-              <span className="inline-flex items-center gap-1 font-semibold text-[#b3261e]">
-                <LogOut className="size-3.5" /> Exit this page
-              </span>{" "}
-              button, or press <kbd className="rounded border border-line bg-white px-1.5 text-sm">Esc</kbd> twice, to leave this site
-              quickly. This does not delete your browsing history — remember to clear it afterwards.
+              If someone may check your phone or computer, use a private or incognito window.{" "}
+              {SHOW_QUICK_EXIT ? (
+                <>
+                  Press the red{" "}
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#b3261e]">
+                    <LogOut className="size-3.5" /> Exit this page
+                  </span>{" "}
+                  button, or press <kbd className="rounded border border-line bg-white px-1.5 text-sm">Esc</kbd> twice, to leave this site
+                  quickly. This does not delete your browsing history — remember to clear it afterwards.
+                </>
+              ) : (
+                <>Otherwise, remember to clear your browsing history after visiting this site.</>
+              )}
             </p>
           </div>
         </div>

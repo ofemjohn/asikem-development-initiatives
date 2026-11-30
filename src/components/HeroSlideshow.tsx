@@ -21,7 +21,7 @@ const FADE = 1.6; // seconds of cross-fade
 /**
  * Full-bleed background slideshow: slow cross-fade + gentle zoom ("Ken Burns").
  * - Pause button (WCAG 2.2.2: moving content longer than 5s must be pausable)
- * - Auto-advance is off for people who prefer reduced motion
+ * - Auto-advances for everyone (client request); the slow zoom is off for reduced-motion users
  * - Only the first image is loaded with priority; the rest load lazily
  */
 export function HeroSlideshow({ slides: given }: { slides: HeroSlide[] }) {
@@ -29,7 +29,8 @@ export function HeroSlideshow({ slides: given }: { slides: HeroSlide[] }) {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const playing = !paused && !reduce && slides.length > 1;
+  // Auto-plays for everyone (client request); the slow zoom is skipped for reduced-motion users.
+  const playing = !paused && slides.length > 1;
 
   useEffect(() => {
     if (!playing) return;

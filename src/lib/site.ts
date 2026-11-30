@@ -8,6 +8,12 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SERVER_URL || "https://asikemdev.org",
 } as const;
 
+/**
+ * The red "Exit this page" button (and Esc-twice shortcut). Hidden for now at the client's request;
+ * set to true to bring it back everywhere (button, first-visit tip and the Get help page note).
+ */
+export const SHOW_QUICK_EXIT = false;
+
 export const siteDefaults = {
   phones: ["+234 805 690 2889", "+234 807 337 0849"],
   whatsapp: "2348056902889",
