@@ -1,6 +1,6 @@
 # Asikem Development Initiatives — website
 
-Public website + content admin for [Asikem Development Initiatives](https://asikemdev.org.ng), an Abuja-based NGO.
+Public website + content admin for [Asikem Development Initiatives](https://asikemdev.org), an Abuja-based NGO.
 
 - **Stack:** Next.js 16 · TypeScript · Tailwind CSS v4 · Motion · **Payload CMS 3** (admin at `/admin`) · SQLite
 - **Requires:** Node.js ≥ 20.18.1

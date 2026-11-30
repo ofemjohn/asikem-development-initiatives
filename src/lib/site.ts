@@ -5,13 +5,13 @@ export const site = {
   shortName: "Asikem",
   tagline: "Rights, safety and opportunity for women, girls and young people.",
   founded: 2015,
-  url: process.env.NEXT_PUBLIC_SERVER_URL || "https://asikemdev.org.ng",
+  url: process.env.NEXT_PUBLIC_SERVER_URL || "https://asikemdev.org",
 } as const;
 
 export const siteDefaults = {
   phones: ["+234 805 690 2889", "+234 807 337 0849"],
   whatsapp: "2348056902889",
-  emails: { general: "info@asikemdev.org.ng", alt: "asikemdev@gmail.com" },
+  emails: { general: "info@asikemdev.org", alt: "asikemdev@gmail.com" },
   address: {
     line1: "Suite 067, Trinity House",
     line2: "Mabushi, Abuja FCT",

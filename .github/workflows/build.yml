@@ -42,7 +42,7 @@ jobs:
         env:
           # Build-time placeholders only — real values live on the server.
           PAYLOAD_SECRET: build-only-not-used-at-runtime
-          NEXT_PUBLIC_SERVER_URL: https://asikemdev.org.ng
+          NEXT_PUBLIC_SERVER_URL: https://asikemdev.org
           DATABASE_URL: file:/tmp/build.db
           NEXT_TELEMETRY_DISABLED: "1"
 

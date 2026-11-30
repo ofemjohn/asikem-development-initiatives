@@ -1,12 +1,16 @@
 /**
  * Loads the client's starter content into an EMPTY database:  npm run seed
  *
- * - Only what the client supplied: contact details, About text and the ten services.
+ * - Only what the client supplied: contact details, About text and the ten services,
+ *   plus brand illustrations for services that have no photo yet.
  *   No photos, news, numbers or donation amounts — those are added by the client in /admin.
  * - Safe to run more than once: each section is skipped if it already has content.
  * - Optionally creates the first admin login from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.
  *   Otherwise, open /admin and the site asks you to create the first account.
  */
+import fs from "fs";
+import path from "path";
+import sharp from "sharp";
 import config from "@payload-config";
 import { getPayload, type Payload } from "payload";
 import type { Service } from "../payload-types";
@@ -86,6 +90,23 @@ async function seed() {
       });
     }
     log(`${services.length} services`);
+  }
+
+  // ---- Service illustrations (brand artwork until real photos are added) ----
+  // Only fills services that have no picture yet; staff can replace them in the admin.
+  const dir = path.join(process.cwd(), "src/seed/illustrations");
+  const { docs: bare } = await payload.find({ collection: "services", depth: 0, limit: 100, where: { image: { exists: false } } });
+  for (const s of bare) {
+    const file = path.join(dir, `${s.slug}.svg`);
+    if (!s.slug || !fs.existsSync(file)) continue;
+    const data = await sharp(file, { density: 216 }).resize(2400, 1500).png().toBuffer();
+    const media = await payload.create({
+      collection: "media",
+      data: { alt: `Illustration: ${s.title}`, showInGallery: false },
+      file: { data, mimetype: "image/png", name: `illustration-${s.slug}.png`, size: data.length },
+    });
+    await payload.update({ collection: "services", id: s.id, data: { image: media.id } });
+    log(`illustration for ${s.slug}`);
   }
 
   log("done ✔");

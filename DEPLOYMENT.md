@@ -1,6 +1,6 @@
 # Deploying to GO54 (JavaScript Hosting — Rapid)
 
-**Plan facts** (go54.com/javascript-hosting): DirectAdmin control panel · 1 GB RAM · 1.5 CPU cores · 25 GB SSD · 100 GB bandwidth/month · SSH · Git · free SSL · unlimited email & databases.
+**Plan facts** (go54.com/javascript-hosting): DirectAdmin control panel (confirmed) · 1 GB RAM · 1.5 CPU cores · 25 GB SSD · 100 GB bandwidth/month · SSH · Git · free SSL · unlimited email & databases.
 
 **How this site fits:**
 
@@ -15,15 +15,17 @@
 
 ---
 
-## ✅ Confirm with GO54 support first
-Ask them (support.go54.com) — these decide the exact clicks below:
-1. **Which Node.js versions** are available? We need **20.18 or newer** (22 LTS preferred).
-2. **How Node apps are run** on the JavaScript plan: DirectAdmin “Setup Node.js App” (CloudLinux/Passenger), PM2 over SSH, or something else? What is the **startup file** setting and which **port** does the app listen on?
-3. Is there a **request body / upload size limit** in front of Node (nginx/Apache)? We allow up to 100 MB.
-4. Is the `sqlite3` command available over SSH? (Used by the backup script; optional.)
-5. The sales page says **DirectAdmin** but the knowledge-base Node.js guide (2023) shows **cPanel** — which panel does the plan use today?
-6. SSH is described as **“jailed”** in the knowledge base — are `rsync`, `tar` and symlinks (`ln -s`) allowed? The automatic deploy uses them.
-7. Can the app run as **one instance only** (e.g. Passenger `PassengerMaxPoolSize 1`) and **stay running when idle**? Several copies would delay admin edits from showing on the site; idle shutdown makes the first visitor wait.
+## ✅ Confirmed on the live account (30 Nov 2026)
+- **Domain:** `asikemdev.org` (registered with GO54, nameservers nsc/nsd.go54.com, points at the server).
+- **Server:** `da46.host-ww.net` (102.68.96.41) · **DirectAdmin** (Evolution skin) at `https://da46.host-ww.net:2222`.
+- **Node.js:** DirectAdmin → Extra Features → **Setup Node.js App** (CloudLinux + Passenger). Versions 16–26 offered; use **22.23.5**.
+- **Email:** `info@asikemdev.org` created (1 GB, 500 sends/day). Webmail: DirectAdmin → Webmail: Roundcube. SMTP `mail.asikemdev.org:587`.
+- **SSH:** DirectAdmin → **Terminal** (browser) and **SSH Keys**. **Cron Jobs**, **E-mail Accounts**, **Backup and Restore** all present.
+
+Still worth asking support if they come up:
+1. Is there a **request body / upload size limit** in front of Node (nginx/Apache)? We allow up to 100 MB.
+2. Is the `sqlite3` command available over SSH? (Used by the backup script; optional.)
+3. Can Passenger run the app as **one instance** and **keep it running when idle**? Several copies would delay admin edits from showing on the site; idle shutdown makes the first visitor wait.
 
 ---
 
@@ -40,10 +42,10 @@ mkdir -p ~/asikem-app/releases ~/asikem-data/media ~/asikem-backups
 |---|---|
 | `NODE_ENV` | `production` |
 | `PAYLOAD_SECRET` | a long random string — generate with `openssl rand -hex 32`. **Never change it later** (it would log everyone out and break password resets). |
-| `NEXT_PUBLIC_SERVER_URL` | `https://asikemdev.org.ng` |
+| `NEXT_PUBLIC_SERVER_URL` | `https://asikemdev.org` |
 | `DATABASE_URL` | `file:/home/USERNAME/asikem-data/asikem.db` |
 | `MEDIA_DIR` | `/home/USERNAME/asikem-data/media` |
-| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `SMTP_FROM` | the `info@asikemdev.org.ng` mailbox created in DirectAdmin (Email Accounts). Optional but recommended: contact-form alerts and password resets. |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `SMTP_FROM` | `mail.asikemdev.org` · `587` · `info@asikemdev.org` · *(mailbox password)* · `info@asikemdev.org`. The mailbox exists (created 30 Nov 2026 in DirectAdmin → E-mail Accounts). Used for contact-form alerts and password resets. |
 
 > `DATABASE_URL` and `MEDIA_DIR` **must** point outside `~/asikem-app`, otherwise uploads and content are lost on the next deploy. The app prints a warning if `DATABASE_URL` is missing.
 
@@ -75,7 +77,7 @@ pm2 save && pm2 startup   # follow the printed instruction so it survives reboot
 Then point the domain at port 3000 (ask GO54 how the plan proxies the domain to the Node port).
 
 ## 4. First login
-Open `https://asikemdev.org.ng/admin` → it asks for the **first account** (this becomes the Admin). Then under **Settings → Team logins** add the editors (Nneka Diala, Onyayi Ifeoma Morphy-Enebeli) with the **Editor** role.
+Open `https://asikemdev.org/admin` → it asks for the **first account** (this becomes the Admin). Then under **Settings → Team logins** add the editors (Nneka Diala, Onyayi Ifeoma Morphy-Enebeli) with the **Editor** role.
 
 Optional starter content (only for an empty database — skips anything that exists):
 ```bash

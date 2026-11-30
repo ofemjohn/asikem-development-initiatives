@@ -1,6 +1,6 @@
 # Updating the Asikem website — staff guide
 
-Go to **asikemdev.org.ng/admin** and log in with your email and password.
+Go to **asikemdev.org/admin** and log in with your email and password.
 
 ## Add photos and videos
 Everything you upload appears in the website **Gallery** straight away.
@@ -27,6 +27,7 @@ Everything you upload appears in the website **Gallery** straight away.
 - **Impact numbers:** optional — only add real, confirmed figures. The section stays hidden while it is empty.
 
 Other page photos: **Pages → About page** (story photo), **Pages → Get involved page** (volunteer photo), and each service under **What we do**.
+Services without a real photo show a drawn illustration. To replace one, open the service, click the image, choose a photo (or upload a new one) and Save.
 
 
 ## Update phone numbers, address, hours, social links
