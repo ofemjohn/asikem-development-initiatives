@@ -2,7 +2,9 @@
 # libraries contain compiled code that must match), then packages it for upload.
 #
 # Every push to main produces a downloadable "asikem-site" package (Actions → run → Artifacts).
-# If the SSH secrets below are set, it is also deployed to GO54 automatically.
+# GO54 pulls each new build itself from the "latest" GitHub release (scripts/update.sh on a
+# cron job; the plan has no inbound SSH).
+# The SSH push below is only used if the secrets are set (e.g. a future host with SSH).
 #
 # Repository → Settings → Secrets and variables → Actions:
 #   GO54_SSH_HOST      e.g. server123.go54.com
@@ -25,6 +27,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -54,6 +58,8 @@ jobs:
           cp -R public/. dist/public/
           rm -f dist/.env dist/.env.*
           cp scripts/backup.sh dist/backup.sh
+          cp scripts/start.cjs dist/start.cjs
+          cp scripts/update.sh dist/update.sh
           echo "${GITHUB_SHA}" > dist/REVISION
           tar -czf asikem-site.tar.gz -C dist .
 
@@ -62,6 +68,18 @@ jobs:
           name: asikem-site
           path: asikem-site.tar.gz
           retention-days: 30
+
+      # The GO54 server downloads this public release every 5 minutes (scripts/update.sh).
+      # REVISION is uploaded last, so the server never sees a new revision before its package.
+      - name: Publish release for the server
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest build" --notes "Rolling build of main. The GO54 server installs it automatically." --prerelease
+          gh release upload latest asikem-site.tar.gz --clobber
+          echo "${GITHUB_SHA}" > REVISION
+          gh release upload latest REVISION --clobber
 
   deploy:
     needs: build

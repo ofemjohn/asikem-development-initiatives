@@ -29,55 +29,47 @@ Still worth asking support if they come up:
 
 ---
 
-## 1. One-time server setup (over SSH)
+## 1. One-time server setup (DirectAdmin → Terminal)
+GO54's plan has **no inbound SSH**, so GitHub can't push to the server. Instead the server **pulls** each new build (step 2).
 
 ```bash
-# Folders: app releases, and data that must survive redeploys
 mkdir -p ~/asikem-app/releases ~/asikem-data/media ~/asikem-backups
 ```
 
-**Environment variables** (set in the Node.js app screen, or in `~/asikem-app/.env.production` if running with PM2):
+**Private settings** live in `~/asikem-data/.env` (mode 600, outside the app folder, never in git or the control panel). `start.cjs` loads it when the app starts.
 
 | Variable | Value |
 |---|---|
 | `NODE_ENV` | `production` |
-| `PAYLOAD_SECRET` | a long random string — generate with `openssl rand -hex 32`. **Never change it later** (it would log everyone out and break password resets). |
+| `PAYLOAD_SECRET` | generated on the server with `openssl rand -hex 32`. **Never change it** (logs everyone out, breaks password resets). |
 | `NEXT_PUBLIC_SERVER_URL` | `https://asikemdev.org` |
-| `DATABASE_URL` | `file:/home/USERNAME/asikem-data/asikem.db` |
-| `MEDIA_DIR` | `/home/USERNAME/asikem-data/media` |
-| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `SMTP_FROM` | `mail.asikemdev.org` · `587` · `info@asikemdev.org` · *(mailbox password)* · `info@asikemdev.org`. The mailbox exists (created 30 Nov 2026 in DirectAdmin → E-mail Accounts). Used for contact-form alerts and password resets. |
+| `DATABASE_URL` | `file:/home/asikemde/asikem-data/asikem.db` |
+| `MEDIA_DIR` | `/home/asikemde/asikem-data/media` |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `SMTP_FROM` | `mail.asikemdev.org` · `587` · `info@asikemdev.org` · *(mailbox password)* · `info@asikemdev.org` |
 
-> `DATABASE_URL` and `MEDIA_DIR` **must** point outside `~/asikem-app`, otherwise uploads and content are lost on the next deploy. The app prints a warning if `DATABASE_URL` is missing.
-
-## 2. Get the build package
-
-**Automatic (recommended):** add the repository secrets listed at the top of `.github/workflows/build.yml` (`GO54_SSH_HOST`, `GO54_SSH_USER`, `GO54_SSH_KEY`). Every push to `main` then builds, uploads to `~/asikem-app/releases/<date>`, points `~/asikem-app/current` at it and restarts the app.
-
-**Manual:** GitHub → Actions → latest “Build & deploy” run → download **asikem-site** → upload and unpack:
+Add the mailbox password without it showing on screen:
 ```bash
-REL=~/asikem-app/releases/$(date +%Y%m%d%H%M%S)
-mkdir -p $REL && tar -xzf asikem-site.tar.gz -C $REL
-ln -sfn $REL ~/asikem-app/current
+read -rsp "Mailbox password: " P && echo "SMTP_PASS=$P" >> ~/asikem-data/.env && unset P && echo saved
 ```
 
-## 3. Run the app
+## 2. Deploys (automatic, pulled from GitHub)
+Every push to `main` builds the site and publishes it as the **`latest` release** of this (public) repository. The server checks it every 5 minutes; no token or SSH needed.
 
-**Option A — DirectAdmin “Setup Node.js App”** (if GO54 provides it)
-- Application root: `asikem-app/current` · Startup file: `server.js` · Node version: 22 (or ≥ 20.18)
-- Add the environment variables above → **Start**. Restart after each deploy (the workflow touches `tmp/restart.txt`).
+1. First time: put the script on the server and run it:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/ofemjohn/asikem-development-initiatives/main/scripts/update.sh -o ~/asikem-app/update.sh && sh ~/asikem-app/update.sh
+   ```
+2. DirectAdmin → **Cron Jobs**: `*/5 * * * *  sh $HOME/asikem-app/update.sh >> $HOME/asikem-app/update.log 2>&1`
 
-**Option B — PM2 over SSH**
-```bash
-npm i -g pm2
-cd ~/asikem-app/current
-set -a; . ~/asikem-app/.env.production; set +a
-PORT=3000 HOSTNAME=127.0.0.1 pm2 start server.js --name asikem --max-memory-restart 600M
-pm2 save && pm2 startup   # follow the printed instruction so it survives reboots
-```
-Then point the domain at port 3000 (ask GO54 how the plan proxies the domain to the Node port).
+A push is live about 5 minutes after GitHub finishes building. Log: `~/asikem-app/update.log`.
+
+## 3. Run the app (DirectAdmin → Setup Node.js App)
+- Node.js version **22.23.5** · Application mode **Production**
+- Application root `asikem-app/current` · Application URL `asikemdev.org` · Startup file **`start.cjs`**
+- No environment variables needed here (they come from `~/asikem-data/.env`).
 
 ## 4. First login
-Open `https://asikemdev.org/admin` → it asks for the **first account** (this becomes the Admin). Then under **Settings → Team logins** add the editors (Nneka Diala, Onyayi Ifeoma Morphy-Enebeli) with the **Editor** role.
+Open `https://asikemdev.org/admin` → it asks for the **first account** (this becomes the Admin). Then under **Settings → Team logins** add the staff editors named in the client brief with the **Editor** role.
 
 Optional starter content (only for an empty database — skips anything that exists):
 ```bash
