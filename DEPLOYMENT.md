@@ -55,7 +55,7 @@ read -rsp "Mailbox password: " P && echo "SMTP_PASS=$P" >> ~/asikem-data/.env &&
 ## 2. Deploys (automatic, pulled from GitHub)
 Every push to `main` builds the site and publishes it as the **`latest` release** of this (public) repository. The server checks it every 5 minutes; no token or SSH needed.
 
-1. First time: put the script on the server and run it:
+1. First time: put the script on the server and run it (unpacks into `~/asikem-app/live`):
    ```bash
    curl -fsSL https://raw.githubusercontent.com/ofemjohn/asikem-development-initiatives/main/scripts/update.sh -o ~/asikem-app/update.sh && sh ~/asikem-app/update.sh
    ```
@@ -64,9 +64,16 @@ Every push to `main` builds the site and publishes it as the **`latest` release*
 A push is live about 5 minutes after GitHub finishes building. Log: `~/asikem-app/update.log`.
 
 ## 3. Run the app (DirectAdmin → Setup Node.js App)
-- Node.js version **22.23.5** · Application mode **Production**
-- Application root `asikem-app/current` · Application URL `asikemdev.org` · Startup file **`start.cjs`**
+- Node.js version **22.23.5** · Application mode **Production** · Application URL `asikemdev.org` (empty path)
+- Application root **`asikem-app/live`** · Startup file **`start.cjs`** · Passenger log `asikem-app/passenger.log`
 - No environment variables needed here (they come from `~/asikem-data/.env`).
+
+Gotchas found on the live server (30 Nov 2026):
+- GO54 ships a placeholder `public_html/index.html` that hides the homepage. It was renamed to `index.html.go54-placeholder`.
+- The Node.js tool **resolves symlinks** and **moves the app folder itself** when you change the root, so the app lives at the real folder `asikem-app/live`; `update.sh` swaps new versions into it (previous version kept in `asikem-app/previous`).
+- Passenger is configured in `public_html/.htaccess` (managed by the tool, don't edit by hand).
+
+On its first start with an empty database the site fills in the client's starter content by itself (contact details, About text, 10 services, service illustrations). It never runs again once services exist.
 
 ## 4. First login
 Open `https://asikemdev.org/admin` → it asks for the **first account** (this becomes the Admin). Then under **Settings → Team logins** add the staff editors named in the client brief with the **Editor** role.

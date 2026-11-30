@@ -15,6 +15,7 @@ import { Team } from "./payload/collections/Team";
 import { Users } from "./payload/collections/Users";
 import { About, Donate, Homepage, SiteSettings } from "./payload/globals";
 import { migrations } from "./migrations";
+import { seedStarterContent } from "./seed/starter";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -30,7 +31,7 @@ if (process.env.NODE_ENV === "production" && !process.env.DATABASE_URL) {
   );
 }
 
-const smtpReady = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER);
+const smtpReady = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "",
@@ -64,6 +65,16 @@ export default buildConfig({
   }),
   upload: {
     limits: { fileSize: 100 * 1024 * 1024 }, // 100 MB
+  },
+  // A brand-new site (no services yet) fills itself with the client's starter content.
+  // Never runs during `next build`, and never touches a database that already has content.
+  onInit: async (payload) => {
+    if (process.env.NEXT_PHASE === "phase-production-build") return;
+    try {
+      if ((await payload.count({ collection: "services" })).totalDocs === 0) await seedStarterContent(payload);
+    } catch (e) {
+      payload.logger.error({ err: e, msg: "[seed] starter content failed" });
+    }
   },
   email: smtpReady
     ? nodemailerAdapter({
