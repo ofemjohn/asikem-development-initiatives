@@ -187,15 +187,18 @@ export default async function Home() {
             View gallery
           </Button>
         </div>
-        <div className="mt-14 flex w-max animate-marquee gap-4 hover:[animation-play-state:paused]">
+        {/* Scrolls by itself; with "reduce motion" on, it stands still and can be swiped instead. */}
+        <div className="mt-14 motion-reduce:overflow-x-auto motion-reduce:px-5">
+        <div className="flex w-max animate-marquee gap-4 hover:[animation-play-state:paused] motion-reduce:animate-none">
           {[...media.slice(0, 10), ...media.slice(0, 10)].map((m, i) => (
-            <Link key={i} href="/gallery" className="group w-64 shrink-0 md:w-80" tabIndex={i >= Math.min(media.length, 10) ? -1 : undefined}>
+            <Link key={i} href="/gallery" className={`group w-64 shrink-0 md:w-80 ${i >= Math.min(media.length, 10) ? "motion-reduce:hidden" : ""}`} tabIndex={i >= Math.min(media.length, 10) ? -1 : undefined}>
               <div className="overflow-hidden rounded-2xl">
                 <Photo image={m.image} sizes="320px" tone={m.tone} video={m.type === "video"} showTag={false} label={m.caption} className="aspect-[4/5]" />
               </div>
               <p className="mt-3 text-sm font-medium text-ink-soft">{m.caption}</p>
             </Link>
           ))}
+        </div>
         </div>
       </section>
       ) : null}
@@ -297,10 +300,10 @@ function Hero({ slides, hours }: { slides: HeroSlide[]; hours: string }) {
 function Marquee({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
-    <div className="overflow-hidden border-b border-line bg-paper-dark py-5" aria-hidden>
-      <div className="flex w-max animate-marquee gap-10 font-display text-xl text-navy-800/70 md:text-2xl">
+    <div className="overflow-hidden border-b border-line bg-paper-dark py-5 motion-reduce:overflow-x-auto motion-reduce:px-5" aria-hidden>
+      <div className="flex w-max animate-marquee gap-10 font-display text-xl text-navy-800/70 motion-reduce:animate-none md:text-2xl">
         {[...items, ...items].map((t, i) => (
-          <span key={i} className="flex items-center gap-10">
+          <span key={i} className={`flex items-center gap-10 ${i >= items.length ? "motion-reduce:hidden" : ""}`}>
             {t}
             <span className="text-gold-500">✦</span>
           </span>
